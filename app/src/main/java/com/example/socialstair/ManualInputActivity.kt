@@ -78,25 +78,17 @@ class ManualInputActivity : AppCompatActivity() {
             }
             Step.TO -> {
                 binding.tvGuide.text = "몇 층으로 오셨나요?"
-                binding.tvSubGuide.text = "${fromFloor}층에서 출발 · 올라간 층만 선택 가능해요"
+                binding.tvSubGuide.text = "${fromFloor}층에서 출발 · 도착한 층을 선택해주세요"
                 floorButtons().forEachIndexed { index, button ->
                     val floor = index + 1
-                    when {
-                        floor == fromFloor -> {
-                            // 출발층: 하이라이트 + 비활성화
-                            button.isEnabled = false
-                            button.background = ContextCompat.getDrawable(this, R.drawable.bg_floor_btn_selected)
-                        }
-                        floor < fromFloor -> {
-                            // 출발층보다 아래: 비활성화 (내려가는 방향 불허)
-                            button.isEnabled = false
-                            button.background = ContextCompat.getDrawable(this, R.drawable.bg_floor_btn)
-                        }
-                        else -> {
-                            // 출발층보다 위: 활성화
-                            button.isEnabled = true
-                            button.background = ContextCompat.getDrawable(this, R.drawable.bg_floor_btn)
-                        }
+                    if (floor == fromFloor) {
+                        // 출발층: 하이라이트 + 비활성화
+                        button.isEnabled = false
+                        button.background = ContextCompat.getDrawable(this, R.drawable.bg_floor_btn_selected)
+                    } else {
+                        // 출발층 외 모든 층: 활성화
+                        button.isEnabled = true
+                        button.background = ContextCompat.getDrawable(this, R.drawable.bg_floor_btn)
                     }
                 }
             }
