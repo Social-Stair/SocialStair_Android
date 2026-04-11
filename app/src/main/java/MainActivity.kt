@@ -1,180 +1,151 @@
 package com.example.socialstair
 
-import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
-import androidx.appcompat.app.AppCompatActivity
-import com.example.socialstair.databinding.ActivityMainBinding
 import android.view.View
-import android.text.InputType
-import android.widget.EditText
+import android.view.WindowManager
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import com.example.socialstair.data.model.TagData
+import com.example.socialstair.data.repository.TagRepository
+import com.example.socialstair.databinding.ActivityMainBinding
+import com.example.socialstair.manager.DeviceManager
+import com.example.socialstair.manager.NfcManager
+import com.google.firebase.Timestamp
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var nfcManager: NfcManager
+    private lateinit var deviceManager: DeviceManager
+    private val tagRepository = TagRepository()
 
-    // 층수 변수
-    private var currentFloor = 1;
-
-    // 현재 측정 중인지 확인하는 변수
-    private var isTracking = false
+    private var deviceFloor: Int = 0
+    private var isProcessingTag = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // 층수에 따라 버튼 변경 체크
-        updateFloorUI()
+        // 화면 항상 켜짐 유지
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        // 처음 화면이 켜졌을 때의 텍스트 세팅
-        setInitialText()
+        nfcManager = NfcManager(this)
+        deviceManager = DeviceManager(this)
 
-        // 층수 글자 자체를 클릭했을 때 이벤트
-        binding.tvFloor.setOnClickListener {
-            // 비활성화일 때만 모달 띄우기
-            if (!isTracking) {
-                showFloorInputDialog()
-            }
-        }
-
-        // 층수 버튼 클릭 이벤트
-        binding.btnFloorUp.setOnClickListener {
-            currentFloor++
-            updateFloorUI()
-        }
-
-        binding.btnFloorDown.setOnClickListener {
-            if (currentFloor > 1) {
-                currentFloor--
-                updateFloorUI()
-            }
-        }
-
-
-
-        // 활성화 버튼 클릭 이벤트
-        binding.btnNfcTag.setOnClickListener {
-            // 켜고 끄기
-            isTracking = !isTracking
-
-            // 화면 변경
-            updateScreenState()
-
-            // 백엔드 코드 실행
-            sendDataToBackend()
-        }
-    }
-
-    // 화면 상태를 바꿔주는 함수
-    private fun updateScreenState() {
-        if (isTracking) {
-            // 활성화 상태
-            binding.tvFloor.text = "${currentFloor}층"
-            binding.btnNfcTag.setImageResource(R.drawable.bg_circle_active)
-
-            // 층수 버튼 숨기기
-            binding.btnFloorUp.visibility = View.INVISIBLE
-            binding.btnFloorDown.visibility = View.INVISIBLE
-
-            binding.tvMainGuide.text = "위 버튼을 통해\n‘NFC 태깅’을 비활성화 할 수 있어요"
-            binding.tvMainGuide.setTextColor(Color.parseColor("#111111"))
-            binding.tvSubGuide.text = "비활성화시 사용자의 활동 측정을 중단합니다"
-
-        } else {
-            // 비활성화 상태
-            binding.tvFloor.text = "${currentFloor}층"
-            binding.btnNfcTag.setBackgroundResource(R.drawable.bg_circle_base)
-            binding.btnNfcTag.setImageResource(R.drawable.bg_circle_shadow)
-
-            // 층수 버튼 나타내기
-            binding.btnFloorUp.visibility = View.VISIBLE
-            binding.btnFloorDown.visibility = View.VISIBLE
-
-            updateFloorUI()
-
-            setInitialText()
-            binding.tvSubGuide.text = "활성화시 사용자의 활동 측정이 가능해집니다"
-        }
-    }
-
-    private fun updateFloorUI() {
-        binding.tvFloor.text = "${currentFloor}층"
-
-        // 1층일 때 화살표 색 비활성화
-        if (currentFloor == 1) {
-            binding.btnFloorDown.setImageResource(R.drawable.ic_arrow_left_off)
-            binding.btnFloorDown.isEnabled = false // 클릭 안되게 막기
-        } else {
-            binding.btnFloorDown.setImageResource(R.drawable.ic_arrow_left_on)
-            binding.btnFloorDown.isEnabled = true
-        }
-    }
-
-    // 백엔드 코드
-    private fun sendDataToBackend() {
-        if (isTracking) {
-            // TODO: 백엔드 개발자에게 "측정 시작(Start)" API 쏘기 등
-        } else {
-            // TODO: 백엔드 개발자에게 "측정 종료(Stop)" API 쏘기 등
-        }
-    }
-
-    // 처음 글자 색상 초기화
-    private fun setInitialText() {
-        val fullText = "위 버튼을 통해\n‘NFC 태깅’을 활성화 해주세요"
-        val spannable = SpannableStringBuilder(fullText)
-
-        val highlightColor = ForegroundColorSpan(Color.parseColor("#3B57BC"))
-        val highlightColor2 = ForegroundColorSpan(Color.parseColor("#3B57BC"))
-
-        val start1 = fullText.indexOf("NFC 태깅")
-        if (start1 != -1) spannable.setSpan(highlightColor, start1, start1 + 6, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-        val start2 = fullText.indexOf("활성화")
-        if (start2 != -1) spannable.setSpan(highlightColor2, start2, start2 + 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-        binding.tvMainGuide.text = spannable
-    }
-
-    // 직접 층수를 입력받는 모달창 함수
-    private fun showFloorInputDialog() {
-        // 입력 칸 만들기
-        val editText = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            hint = "예: 15"
-            setPadding(20, 40, 20, 40)
-        }
-
-        // 입력 칸 넣을 콘테이너
-        val container = android.widget.FrameLayout(this)
-        container.setPadding(64, 24, 64, 0)
-        container.addView(editText)
-
-        // 모달창 조립하기
-        AlertDialog.Builder(this)
-            .setTitle("층수 직접 입력")
-            .setMessage("이동할 층수를 입력해주세요.")
-            .setView(container)
-            .setPositiveButton("확인") { _, _ ->
-                val input = editText.text.toString()
-
-                if (input.isNotEmpty()) {
-                    val newFloor = input.toIntOrNull()
-
-                    if (newFloor != null && newFloor > 0) {
-                        currentFloor = newFloor
-                        updateFloorUI()
-                    } else {
-                        Toast.makeText(this, "1 이상의 올바른 층수를 입력해주세요.", Toast.LENGTH_SHORT).show()
+        binding.btnManualInput.setOnClickListener {
+            if (deviceFloor > 0) {
+                startActivity(
+                    Intent(this, ManualInputActivity::class.java).apply {
+                        putExtra(ManualInputActivity.EXTRA_DEVICE_UUID, deviceManager.androidId)
                     }
+                )
+            } else {
+                Toast.makeText(this, "층수 정보를 불러오는 중입니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        loadDeviceFloor()
+    }
+
+    // Firestore /devices에서 이 기기의 층수를 조회
+    private fun loadDeviceFloor() {
+        showState(UiState.Loading)
+        deviceManager.getFloor(
+            onSuccess = { floor ->
+                deviceFloor = floor
+                runOnUiThread { showState(UiState.Ready(floor)) }
+            },
+            onFailure = {
+                runOnUiThread { showState(UiState.NotRegistered(deviceManager.androidId)) }
+            }
+        )
+    }
+
+    private fun showState(state: UiState) {
+        when (state) {
+            UiState.Loading -> {
+                binding.tvFloor.text = "-"
+                binding.tvNfcStatus.text = "기기 정보 불러오는 중..."
+                binding.btnManualInput.isEnabled = false
+                binding.tvAndroidId.visibility = View.GONE
+            }
+            is UiState.Ready -> {
+                binding.tvFloor.text = "${state.floor}층 단말기"
+                binding.tvNfcStatus.text = when {
+                    !nfcManager.isAvailable -> "NFC를 지원하지 않는 기기입니다"
+                    !nfcManager.isEnabled -> "설정에서 NFC를 활성화해주세요"
+                    else -> "NFC 태그 대기 중"
+                }
+                binding.btnManualInput.isEnabled = true
+                binding.tvAndroidId.visibility = View.GONE
+            }
+            is UiState.NotRegistered -> {
+                binding.tvFloor.text = "미등록 기기"
+                binding.tvNfcStatus.text = "관리자에게 기기 등록을 요청해주세요"
+                binding.btnManualInput.isEnabled = false
+                binding.tvAndroidId.visibility = View.VISIBLE
+                binding.tvAndroidId.text = "Android ID: ${state.androidId}"
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        nfcManager.enableForegroundDispatch()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        nfcManager.disableForegroundDispatch()
+    }
+
+    // NFC 태그 감지 시 호출 (Foreground Dispatch)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        if (!NfcManager.isNfcIntent(intent)) return
+        if (isProcessingTag || deviceFloor == 0) return
+
+        val uid = NfcManager.extractUid(intent) ?: return
+        processNfcTag(uid)
+    }
+
+    private fun processNfcTag(uid: String) {
+        isProcessingTag = true
+        binding.tvNfcStatus.text = "태그 처리 중..."
+
+        val tagData = TagData(
+            cardUid = uid,
+            floor = deviceFloor,
+            inputType = "nfc",
+            timestamp = Timestamp.now(),
+            deviceUuid = deviceManager.androidId
+        )
+
+        tagRepository.saveTag(
+            tagData = tagData,
+            onSuccess = {
+                runOnUiThread {
+                    isProcessingTag = false
+                    startActivity(Intent(this, TagCompleteActivity::class.java))
+                }
+            },
+            onFailure = { e ->
+                runOnUiThread {
+                    isProcessingTag = false
+                    binding.tvNfcStatus.text = "NFC 태그 대기 중"
+                    Toast.makeText(this, "전송 실패: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("취소", null)
-            .show()
+        )
+    }
+
+    private sealed class UiState {
+        object Loading : UiState()
+        data class Ready(val floor: Int) : UiState()
+        data class NotRegistered(val androidId: String) : UiState()
     }
 }

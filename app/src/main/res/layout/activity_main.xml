@@ -6,93 +6,85 @@
     android:layout_height="match_parent"
     android:background="#FFFFFF">
 
-    <ImageView
-        android:id="@+id/btn_floor_down"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:padding="16dp"
-        android:layout_marginEnd="6dp"
-        android:src="@drawable/ic_arrow_left_on"
-        app:layout_constraintBottom_toBottomOf="@id/tv_floor"
-        app:layout_constraintEnd_toStartOf="@id/tv_floor"
-        app:layout_constraintTop_toTopOf="@id/tv_floor" />
-
+    <!-- 층수 표시 (예: "3층 단말기") -->
     <TextView
         android:id="@+id/tv_floor"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="64dp"
-
-        android:background="@drawable/bg_rounded_shadow"
-        android:elevation="12dp"
+        android:layout_marginTop="48dp"
         android:fontFamily="@font/pretendard_semibold"
-        android:outlineAmbientShadowColor="#0D2D75"
-
-        android:outlineSpotShadowColor="#0D2D75"
-        android:paddingHorizontal="32dp"
-        android:paddingVertical="12dp"
-        android:text="1층"
-        android:textAlignment="center"
+        android:text="- 층 단말기"
         android:textColor="#111111"
-        android:textSize="16sp"
-        android:textStyle="bold"
+        android:textSize="20sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ImageView
-        android:id="@+id/btn_floor_up"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:padding="16dp"
-        android:layout_marginStart="6dp"
-        android:src="@drawable/ic_arrow_right_on"
-        app:layout_constraintBottom_toBottomOf="@id/tv_floor"
-        app:layout_constraintStart_toEndOf="@id/tv_floor"
-        app:layout_constraintTop_toTopOf="@id/tv_floor" />
-
-    <ImageView
-        android:id="@+id/btn_nfc_tag"
-        android:layout_width="180dp"
-        android:layout_height="180dp"
-        android:layout_marginTop="120dp"
-
-        android:scaleType="center" android:background="@drawable/bg_circle_base"   app:srcCompat="@drawable/bg_circle_shadow"      android:elevation="16dp"
-        android:outlineSpotShadowColor="#0D2D75"
-        android:outlineAmbientShadowColor="#0D2D75"
-
+    <!-- NFC 대기 원형 영역 -->
+    <FrameLayout
+        android:id="@+id/nfc_circle_container"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginTop="56dp"
+        android:background="@drawable/bg_nfc_circle"
+        android:elevation="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_floor" />
+        app:layout_constraintTop_toBottomOf="@id/tv_floor">
 
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_nfc"
+            android:contentDescription="NFC 아이콘" />
+    </FrameLayout>
+
+    <!-- NFC 상태 텍스트 -->
     <TextView
-        android:id="@+id/tv_main_guide"
+        android:id="@+id/tv_nfc_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="32dp"
         android:fontFamily="@font/pretendard_semibold"
         android:gravity="center"
-        android:text="위 버튼을 통해\n‘NFC 태깅’을 활성화 해주세요"
-        android:textAlignment="center"
-        android:textColor="#111111"
+        android:text="NFC 태그 대기 중"
+        android:textColor="#3B57BC"
         android:textSize="22sp"
-        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btn_nfc_tag" />
+        app:layout_constraintTop_toBottomOf="@id/nfc_circle_container" />
 
+    <!-- 미등록 기기일 때만 표시되는 Android ID -->
     <TextView
-        android:id="@+id/tv_sub_guide"
+        android:id="@+id/tv_android_id"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:fontFamily="@font/pretendard_medium"
-        android:text="활성화시 사용자의 활동 측정이 가능해집니다"
-        android:textAlignment="center"
+        android:gravity="center"
+        android:text=""
         android:textColor="#848484"
-        android:textSize="16sp"
+        android:textSize="12sp"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_main_guide" />
+        app:layout_constraintTop_toBottomOf="@id/tv_nfc_status" />
+
+    <!-- 수기 입력 버튼 -->
+    <Button
+        android:id="@+id/btn_manual_input"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="40dp"
+        android:layout_marginBottom="48dp"
+        android:background="@drawable/bg_btn_primary"
+        android:fontFamily="@font/pretendard_semibold"
+        android:text="수기 입력"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

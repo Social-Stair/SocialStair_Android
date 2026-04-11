@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="primary">#3B57BC</color>
+    <color name="primary_dark">#2D45A0</color>
+    <color name="primary_light">#EEF1FC</color>
+    <color name="success">#4CAF50</color>
+    <color name="text_primary">#111111</color>
+    <color name="text_secondary">#848484</color>
 </resources>
