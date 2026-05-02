@@ -8,6 +8,17 @@ class TagRepository {
 
     private val db = FirebaseFirestore.getInstance()
 
+    fun getNickname(
+        cardUid: String,
+        onResult: (String?) -> Unit
+    ) {
+        db.collection("users")
+            .document(cardUid)
+            .get()
+            .addOnSuccessListener { doc -> onResult(doc.getString("nickname")) }
+            .addOnFailureListener { onResult(null) }
+    }
+
     fun saveTag(
         tagData: TagData,
         onSuccess: () -> Unit,

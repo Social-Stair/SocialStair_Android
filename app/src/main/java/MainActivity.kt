@@ -125,22 +125,29 @@ class MainActivity : AppCompatActivity() {
             deviceUuid = deviceManager.androidId
         )
 
-        tagRepository.saveTag(
-            tagData = tagData,
-            onSuccess = {
-                runOnUiThread {
-                    isProcessingTag = false
-                    startActivity(Intent(this, TagCompleteActivity::class.java))
-                }
-            },
-            onFailure = { e ->
-                runOnUiThread {
-                    isProcessingTag = false
-                    binding.tvNfcStatus.text = "NFC 태그 대기 중"
-                    Toast.makeText(this, "전송 실패: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
+        tagRepository.getNickname(uid) { nickname ->
+            runOnUiThread {
+                val message = if (nickname != null) "안녕하세요 ${nickname}님!" else "미등록 카드입니다"
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }
-        )
+
+            tagRepository.saveTag(
+                tagData = tagData,
+                onSuccess = {
+                    runOnUiThread {
+                        isProcessingTag = false
+                        startActivity(Intent(this, TagCompleteActivity::class.java))
+                    }
+                },
+                onFailure = { e ->
+                    runOnUiThread {
+                        isProcessingTag = false
+                        binding.tvNfcStatus.text = "NFC 태그 대기 중"
+                        Toast.makeText(this, "전송 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
+        }
     }
 
     private sealed class UiState {
